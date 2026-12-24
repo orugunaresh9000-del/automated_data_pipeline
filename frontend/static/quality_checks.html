@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Checks | DataFlow</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div>
+                <strong>DataFlow</strong>
+                <span>Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html">Dashboard</a>
+            <a class="nav-link" href="/dashboard-static/data_sources.html">Data Sources</a>
+            <a class="nav-link" href="/dashboard-static/pipeline_runs.html">Pipeline Runs</a>
+            <a class="nav-link active" href="/dashboard-static/quality_checks.html">Quality Checks</a>
+            <a class="nav-link" href="/dashboard-static/analytics.html">Analytics & Reports</a>
+            <a class="nav-link" href="/dashboard-static/anomaly_detection.html">Anomaly Detection</a>
+            <a class="nav-link" href="/dashboard-static/alerts.html">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <span></span> System Connected
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Quality Checks</h1>
+                <p>Monitor data quality and identify data issues.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="run-button" id="refresh-quality">Refresh</button>
+                <div class="avatar">D</div>
+            </div>
+        </header>
+
+        <!-- Metrics -->
+        <section class="overview-grid">
+
+            <div class="metric-card metric-api">
+                <div class="metric-top">
+                    <span>Total Issues</span>
+                </div>
+                <div class="metric-value" id="total-issues">--</div>
+                <div class="metric-hint">Detected quality issues</div>
+            </div>
+
+            <div class="metric-card metric-failed">
+                <div class="metric-top">
+                    <span>Missing Values</span>
+                </div>
+                <div class="metric-value" id="missing-values">--</div>
+                <div class="metric-hint">Missing field values</div>
+            </div>
+
+            <div class="metric-card metric-products">
+                <div class="metric-top">
+                    <span>Duplicates</span>
+                </div>
+                <div class="metric-value" id="duplicates">--</div>
+                <div class="metric-hint">Duplicate records</div>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-top">
+                    <span>Invalid Records</span>
+                </div>
+                <div class="metric-value" id="invalid-records">--</div>
+                <div class="metric-hint">Invalid data values</div>
+            </div>
+
+        </section>
+
+        <!-- Quality Summary -->
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Quality Summary</h2>
+                    <p>Overview from the latest data quality report.</p>
+                </div>
+            </div>
+
+            <div id="quality-summary">
+                Loading quality report...
+            </div>
+        </section>
+
+        <!-- Issues Table -->
+        <section class="panel history-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Detected Quality Issues</h2>
+                    <p>Detailed list of issues found in the dataset.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Issue Type</th>
+                            <th>Field</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="quality-issues-body">
+                        <tr>
+                            <td colspan="4">Loading quality issues...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span id="issue-count">Loading...</span>
+            </div>
+        </section>
+
+        <footer>
+            DataFlow Pipeline Monitor
+        </footer>
+
+    </main>
+</div>
+
+<script>
+const API_BASE = "";
+
+async function loadQualityData() {
+    const totalElement = document.getElementById("total-issues");
+    const missingElement = document.getElementById("missing-values");
+    const duplicateElement = document.getElementById("duplicates");
+    const invalidElement = document.getElementById("invalid-records");
+    const summaryElement = document.getElementById("quality-summary");
+    const tableBody = document.getElementById("quality-issues-body");
+    const issueCount = document.getElementById("issue-count");
+
+    try {
+        const [reportResponse, issuesResponse] = await Promise.all([
+            fetch(`${API_BASE}/quality-report`),
+            fetch(`${API_BASE}/quality-issues`)
+        ]);
+
+        if (!reportResponse.ok || !issuesResponse.ok) {
+            throw new Error("Unable to fetch quality data.");
+        }
+
+        const report = await reportResponse.json();
+        const issueData = await issuesResponse.json();
+
+        if (report.message || issueData.message) {
+            summaryElement.textContent =
+                report.message || issueData.message;
+
+            totalElement.textContent = "0";
+            missingElement.textContent = "0";
+            duplicateElement.textContent = "0";
+            invalidElement.textContent = "0";
+            tableBody.innerHTML =
+                '<tr><td colspan="4">No quality report available.</td></tr>';
+            issueCount.textContent = "0 issues";
+            return;
+        }
+
+        const issues = Array.isArray(issueData.issues)
+            ? issueData.issues : [];
+
+        const total = issueData.total_issues ?? issues.length;
+
+        // Count issue categories from the actual issue details.
+        const countByType = (keywords) =>
+            issues.filter(issue => {
+                const text = String(
+                    issue.issue_type || issue.type || issue.issue || ""
+                ).toLowerCase();
+
+                return keywords.some(keyword => text.includes(keyword));
+            }).length;
+
+        const missing = countByType(["missing", "null"]);
+        const duplicates = countByType(["duplicate"]);
+        const invalid = countByType([
+            "invalid", "format", "negative", "outlier"
+        ]);
+
+        totalElement.textContent = total;
+        missingElement.textContent = missing;
+        duplicateElement.textContent = duplicates;
+        invalidElement.textContent = invalid;
+
+        // Display summary from the actual report.
+        summaryElement.innerHTML = `
+            <p><strong>Report Status:</strong> ${report.status ?? "Available"}</p>
+            <p><strong>Total Issues:</strong> ${total}</p>
+            <p><strong>Issue Details:</strong> ${issues.length} records returned</p>
+        `;
+
+        // Display issue records.
+        if (issues.length === 0) {
+            tableBody.innerHTML =
+                '<tr><td colspan="4">No quality issues detected.</td></tr>';
+        } else {
+            tableBody.innerHTML = issues.map(issue => `
+                <tr>
+                    <td>${escapeHTML(issue.product_id ?? issue.id ?? "-")}</td>
+                    <td>${escapeHTML(issue.issue_type ?? issue.type ?? issue.issue ?? "Quality issue")}</td>
+                    <td>${escapeHTML(issue.field ?? issue.column ?? "-")}</td>
+                    <td>${escapeHTML(issue.description ?? issue.message ?? "-")}</td>
+                </tr>
+            `).join("");
+        }
+
+        issueCount.textContent = `${issues.length} issues found`;
+
+    } catch (error) {
+        summaryElement.textContent = error.message;
+        tableBody.innerHTML =
+            '<tr><td colspan="4">Failed to load quality issues.</td></tr>';
+        issueCount.textContent = "Unable to load";
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Sidebar toggle
+document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+// Refresh button
+document.getElementById("refresh-quality").addEventListener(
+    "click",
+    loadQualityData
+);
+
+// Initial load
+loadQualityData();
+</script>
+
+</body>
+</html>

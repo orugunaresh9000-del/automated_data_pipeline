@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.pytest_cache
+.venv
+venv
+__pycache__
+*.py[cod]
+backend/tests
+*.csv
+*.json
+backend/data/simulated_generation_state.json*

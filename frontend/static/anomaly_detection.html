@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anomaly Detection | DataFlow</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div>
+                <strong>DataFlow</strong>
+                <span>Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html">Dashboard</a>
+            <a class="nav-link" href="/dashboard-static/data_sources.html">Data Sources</a>
+            <a class="nav-link" href="/dashboard-static/pipeline_runs.html">Pipeline Runs</a>
+            <a class="nav-link" href="/dashboard-static/quality_checks.html">Quality Checks</a>
+            <a class="nav-link" href="/dashboard-static/analytics.html">Analytics & Reports</a>
+            <a class="nav-link active" href="/dashboard-static/anomaly_detection.html">Anomaly Detection</a>
+            <a class="nav-link" href="/dashboard-static/alerts.html">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <span></span> System Connected
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Anomaly Detection</h1>
+                <p>Monitor unusual patterns and data-quality problems.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="run-button" id="refresh-anomalies">
+                    Refresh
+                </button>
+                <div class="avatar">D</div>
+            </div>
+        </header>
+
+        <!-- Metrics -->
+        <section class="overview-grid">
+
+            <div class="metric-card metric-api">
+                <div class="metric-top">Total Detected Issues</div>
+                <div class="metric-value" id="total-anomalies">--</div>
+                <div class="metric-hint">From quality report</div>
+            </div>
+
+            <div class="metric-card metric-failed">
+                <div class="metric-top">Missing Values</div>
+                <div class="metric-value" id="missing-anomalies">--</div>
+                <div class="metric-hint">Missing data entries</div>
+            </div>
+
+            <div class="metric-card metric-products">
+                <div class="metric-top">Duplicate Records</div>
+                <div class="metric-value" id="duplicate-anomalies">--</div>
+                <div class="metric-hint">Duplicate data entries</div>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-top">Invalid Data</div>
+                <div class="metric-value" id="invalid-anomalies">--</div>
+                <div class="metric-hint">Invalid values or formats</div>
+            </div>
+
+        </section>
+
+        <!-- Detection Status -->
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Detection Status</h2>
+                    <p>Current status of available anomaly information.</p>
+                </div>
+            </div>
+
+            <div id="detection-status">
+                Loading detection status...
+            </div>
+        </section>
+
+        <!-- Anomaly Records -->
+        <section class="panel history-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Detected Records</h2>
+                    <p>Issues reported by the existing quality analyzer.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Issue Category</th>
+                            <th>Field</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="anomaly-table-body">
+                        <tr>
+                            <td colspan="4">Loading records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span id="anomaly-count">Loading...</span>
+            </div>
+        </section>
+
+        <footer>
+            DataFlow Pipeline Monitor
+        </footer>
+
+    </main>
+</div>
+
+<script>
+async function loadAnomalies() {
+    const statusElement =
+        document.getElementById("detection-status");
+
+    const tableBody =
+        document.getElementById("anomaly-table-body");
+
+    try {
+        const response = await fetch("/quality-issues");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch quality issues.");
+        }
+
+        const data = await response.json();
+
+        if (data.message) {
+            throw new Error(data.message);
+        }
+
+        const issues = Array.isArray(data.issues)
+            ? data.issues
+            : [];
+
+        const categories = {
+            missing: 0,
+            duplicate: 0,
+            invalid: 0
+        };
+
+        issues.forEach(issue => {
+            const type = String(
+                issue.issue_type ??
+                issue.type ??
+                issue.issue ??
+                ""
+            ).toLowerCase();
+
+            if (type.includes("missing") || type.includes("null")) {
+                categories.missing++;
+            } else if (type.includes("duplicate")) {
+                categories.duplicate++;
+            } else if (
+                type.includes("invalid") ||
+                type.includes("format") ||
+                type.includes("outlier")
+            ) {
+                categories.invalid++;
+            }
+        });
+
+        document.getElementById("total-anomalies").textContent =
+            data.total_issues ?? issues.length;
+
+        document.getElementById("missing-anomalies").textContent =
+            categories.missing;
+
+        document.getElementById("duplicate-anomalies").textContent =
+            categories.duplicate;
+
+        document.getElementById("invalid-anomalies").textContent =
+            categories.invalid;
+
+        statusElement.innerHTML = `
+            <p><strong>Quality Analyzer:</strong> Available</p>
+            <p><strong>Records Reviewed:</strong> ${issues.length}</p>
+            <p><strong>Reported Issues:</strong>
+                ${data.total_issues ?? issues.length}</p>
+            <p><strong>Detection Method:</strong>
+                Existing rule-based quality checks</p>
+            <p><strong>ML Anomaly Detection:</strong>
+                Not implemented yet</p>
+        `;
+
+        if (issues.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4">No issues detected.</td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = issues.map(issue => `
+                <tr>
+                    <td>${escapeHTML(
+                        issue.product_id ?? issue.id ?? "-"
+                    )}</td>
+
+                    <td>${escapeHTML(
+                        issue.issue_type ??
+                        issue.type ??
+                        issue.issue ??
+                        "Quality issue"
+                    )}</td>
+
+                    <td>${escapeHTML(
+                        issue.field ?? issue.column ?? "-"
+                    )}</td>
+
+                    <td>${escapeHTML(
+                        issue.description ??
+                        issue.message ??
+                        "-"
+                    )}</td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("anomaly-count").textContent =
+            `${issues.length} records found`;
+
+    } catch (error) {
+        statusElement.textContent = error.message;
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4">Unable to load anomaly records.</td>
+            </tr>
+        `;
+
+        document.getElementById("anomaly-count").textContent =
+            "Unable to load";
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Sidebar toggle
+document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+// Refresh
+document.getElementById("refresh-anomalies").addEventListener(
+    "click",
+    loadAnomalies
+);
+
+// Initial load
+loadAnomalies();
+</script>
+
+</body>
+</html>

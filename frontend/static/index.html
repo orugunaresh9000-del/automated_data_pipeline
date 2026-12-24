@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Data Pipeline Monitor</title>
+
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">▤</div>
+
+            <div>
+                <strong>DPM</strong>
+                <span>Data Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <!-- SPA NAVIGATION -->
+        <nav class="side-nav">
+
+            <a class="nav-link active"
+               href="#/dashboard"
+               data-section="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a class="nav-link"
+               href="#/data-sources"
+               data-section="data-sources">
+                <span>◈</span> Data Sources
+            </a>
+
+            <a class="nav-link"
+               href="#/pipeline-runs"
+               data-section="pipeline-runs">
+                <span>⇄</span> Pipeline Runs
+            </a>
+
+            <a class="nav-link"
+               href="#/kafka-monitoring"
+               data-section="kafka-monitoring">
+                <span>◉</span> Kafka Monitoring
+            </a>
+
+            <a class="nav-link"
+               href="#/quality-checks"
+               data-section="quality-checks">
+                <span>✓</span> Quality Checks
+            </a>
+
+            <a class="nav-link"
+               href="#/analytics"
+               data-section="analytics">
+                <span>▥</span> Analytics &amp; Reports
+            </a>
+
+            <a class="nav-link"
+               href="#/anomaly-detection"
+               data-section="anomaly-detection">
+                <span>⌁</span> Anomaly Detection
+            </a>
+
+            <a class="nav-link"
+               href="#/alerts"
+               data-section="alerts">
+                <span>♧</span> Alerts
+                <b class="nav-count" id="alert-count">0</b>
+            </a>
+
+        </nav>
+
+        <!-- CONNECTION STATUS -->
+        <div class="sidebar-bottom">
+
+            <div class="connection-line">
+                <i id="sidebar-dot"></i>
+                <span id="sidebar-connection">
+                    Checking API...
+                </span>
+            </div>
+
+            <small>Last updated</small>
+
+            <time id="last-updated">--</time>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+
+        <!-- SHARED TOPBAR -->
+        <header class="topbar">
+
+            <button class="menu-toggle"
+                    id="menu-toggle"
+                    type="button">
+                ☰
+            </button>
+
+            <div class="page-heading">
+
+                <h1 id="page-title">
+                    Dashboard Overview
+                </h1>
+
+                <p id="page-description">
+                    Monitor your data pipeline execution and database.
+                </p>
+
+            </div>
+
+            <div class="top-actions">
+
+                <button class="icon-button"
+                        id="refresh-button"
+                        type="button"
+                        title="Refresh">
+                    ↻
+                </button>
+
+                <div class="avatar">D</div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DYNAMIC PAGE CONTENT -->
+        <div id="page-content">
+
+            <div class="panel">
+                <p>Loading dashboard...</p>
+            </div>
+
+        </div>
+
+
+        <!-- SHARED FOOTER -->
+        <footer>
+            Real-Time Data Pipeline Monitoring
+            <span>•</span>
+            Powered by FastAPI
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- MAIN JAVASCRIPT -->
+<script src="/dashboard-static/script.js"></script>
+
+</body>
+</html>

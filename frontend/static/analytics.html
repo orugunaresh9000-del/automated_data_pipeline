@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics & Reports | DataFlow</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div>
+                <strong>DataFlow</strong>
+                <span>Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html">Dashboard</a>
+            <a class="nav-link" href="/dashboard-static/data_sources.html">Data Sources</a>
+            <a class="nav-link" href="/dashboard-static/pipeline_runs.html">Pipeline Runs</a>
+            <a class="nav-link" href="/dashboard-static/quality_checks.html">Quality Checks</a>
+            <a class="nav-link active" href="/dashboard-static/analytics.html">Analytics & Reports</a>
+            <a class="nav-link" href="/dashboard-static/anomaly_detection.html">Anomaly Detection</a>
+            <a class="nav-link" href="/dashboard-static/alerts.html">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <span></span> System Connected
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Analytics & Reports</h1>
+                <p>Analyze pipeline execution and data quality performance.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="run-button" id="refresh-analytics">Refresh</button>
+                <div class="avatar">D</div>
+            </div>
+        </header>
+
+        <!-- Metrics -->
+        <section class="overview-grid">
+
+            <div class="metric-card metric-api">
+                <div class="metric-top">Total Pipeline Runs</div>
+                <div class="metric-value" id="total-runs">--</div>
+                <div class="metric-hint">Recorded executions</div>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-top">Successful Runs</div>
+                <div class="metric-value" id="successful-runs">--</div>
+                <div class="metric-hint">Completed successfully</div>
+            </div>
+
+            <div class="metric-card metric-failed">
+                <div class="metric-top">Failed Runs</div>
+                <div class="metric-value" id="failed-runs">--</div>
+                <div class="metric-hint">Failed executions</div>
+            </div>
+
+            <div class="metric-card metric-products">
+                <div class="metric-top">Quality Issues</div>
+                <div class="metric-value" id="quality-issues">--</div>
+                <div class="metric-hint">Detected data issues</div>
+            </div>
+
+        </section>
+
+        <!-- Charts -->
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Pipeline Execution Analysis</h2>
+                    <p>Successful and failed pipeline executions.</p>
+                </div>
+            </div>
+
+            <div style="height:300px; position:relative;">
+                <canvas id="execution-chart"></canvas>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Data Quality Analysis</h2>
+                    <p>Distribution of detected quality issues.</p>
+                </div>
+            </div>
+
+            <div style="height:300px; position:relative;">
+                <canvas id="quality-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Report Summary -->
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Analytics Summary</h2>
+                    <p>Current report based on available backend data.</p>
+                </div>
+            </div>
+
+            <div id="analytics-summary">
+                Loading analytics...
+            </div>
+        </section>
+
+        <footer>
+            DataFlow Pipeline Monitor
+        </footer>
+
+    </main>
+</div>
+
+<script>
+let executionChart = null;
+let qualityChart = null;
+
+async function loadAnalytics() {
+    const summary = document.getElementById("analytics-summary");
+
+    try {
+        const [historyResponse, qualityResponse] = await Promise.all([
+            fetch("/pipeline/history"),
+            fetch("/quality-issues")
+        ]);
+
+        if (!historyResponse.ok || !qualityResponse.ok) {
+            throw new Error("Unable to fetch analytics data.");
+        }
+
+        const historyData = await historyResponse.json();
+        const qualityData = await qualityResponse.json();
+
+        // Support common history response formats.
+        const runs = Array.isArray(historyData)
+            ? historyData
+            : historyData.history ??
+              historyData.runs ??
+              historyData.executions ??
+              [];
+
+        const successful = runs.filter(run =>
+            String(run.status ?? "").toLowerCase().includes("success")
+        ).length;
+
+        const failed = runs.filter(run =>
+            String(run.status ?? "").toLowerCase().includes("fail")
+        ).length;
+
+        const issues = Array.isArray(qualityData.issues)
+            ? qualityData.issues
+            : [];
+
+        document.getElementById("total-runs").textContent = runs.length;
+        document.getElementById("successful-runs").textContent = successful;
+        document.getElementById("failed-runs").textContent = failed;
+        document.getElementById("quality-issues").textContent =
+            qualityData.total_issues ?? issues.length;
+
+        // Execution chart
+        if (executionChart) executionChart.destroy();
+
+        executionChart = new Chart(
+            document.getElementById("execution-chart"),
+            {
+                type: "bar",
+                data: {
+                    labels: ["Successful", "Failed"],
+                    datasets: [{
+                        label: "Pipeline Runs",
+                        data: [successful, failed],
+                        backgroundColor: ["#22c55e", "#ef4444"],
+                        borderRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            }
+        );
+
+        // Quality issue categories
+        const categories = {
+            "Missing Values": 0,
+            "Duplicates": 0,
+            "Invalid Data": 0,
+            "Other": 0
+        };
+
+        issues.forEach(issue => {
+            const type = String(
+                issue.issue_type ?? issue.type ?? issue.issue ?? ""
+            ).toLowerCase();
+
+            if (type.includes("missing") || type.includes("null")) {
+                categories["Missing Values"]++;
+            } else if (type.includes("duplicate")) {
+                categories["Duplicates"]++;
+            } else if (
+                type.includes("invalid") ||
+                type.includes("format")
+            ) {
+                categories["Invalid Data"]++;
+            } else {
+                categories["Other"]++;
+            }
+        });
+
+        if (qualityChart) qualityChart.destroy();
+
+        qualityChart = new Chart(
+            document.getElementById("quality-chart"),
+            {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(categories),
+                    datasets: [{
+                        data: Object.values(categories),
+                        backgroundColor: [
+                            "#3b82f6",
+                            "#f59e0b",
+                            "#ef4444",
+                            "#8b5cf6"
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            }
+        );
+
+        summary.innerHTML = `
+            <p><strong>Total Pipeline Runs:</strong> ${runs.length}</p>
+            <p><strong>Successful Runs:</strong> ${successful}</p>
+            <p><strong>Failed Runs:</strong> ${failed}</p>
+            <p><strong>Total Quality Issues:</strong>
+                ${qualityData.total_issues ?? issues.length}</p>
+            <p><strong>Report Source:</strong> Live backend API</p>
+        `;
+
+    } catch (error) {
+        summary.textContent = error.message;
+    }
+}
+
+// Sidebar toggle
+document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+// Refresh
+document.getElementById("refresh-analytics").addEventListener(
+    "click",
+    loadAnalytics
+);
+
+loadAnalytics();
+</script>
+
+</body>
+</html>

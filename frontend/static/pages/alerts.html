@@ -1,0 +1,83 @@
+
+<!-- Alerts Page - SPA Fragment -->
+
+<!-- Metrics -->
+<section class="overview-grid">
+
+    <div class="metric-card metric-api">
+        <div class="metric-top">Total Alerts</div>
+        <div class="metric-value" id="total-alerts">--</div>
+        <div class="metric-hint">Detected quality issues</div>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">High Priority</div>
+        <div class="metric-value" id="high-alerts">--</div>
+        <div class="metric-hint">Invalid data issues</div>
+    </div>
+
+    <div class="metric-card metric-products">
+        <div class="metric-top">Medium Priority</div>
+        <div class="metric-value" id="medium-alerts">--</div>
+        <div class="metric-hint">Missing-value issues</div>
+    </div>
+
+    <div class="metric-card metric-success">
+        <div class="metric-top">Low Priority</div>
+        <div class="metric-value" id="low-alerts">--</div>
+        <div class="metric-hint">Duplicate-record issues</div>
+    </div>
+
+</section>
+
+<!-- Alert Overview -->
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Alert Overview</h2>
+            <p>Summary of detected quality problems.</p>
+        </div>
+    </div>
+
+    <div id="alert-overview">
+        Loading alerts...
+    </div>
+</section>
+
+<!-- Alert Details -->
+<section class="panel history-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Alert Details</h2>
+            <p>Review the quality issues reported by the backend.</p>
+        </div>
+
+        <button class="run-button" id="alerts-refresh-button">
+            Refresh
+        </button>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Alert Type</th>
+                    <th>Field</th>
+                    <th>Priority</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody id="alerts-table-body">
+                <tr>
+                    <td colspan="5">Loading alerts...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="alert-count">Loading...</span>
+    </div>
+</section>

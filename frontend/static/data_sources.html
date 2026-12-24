@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Sources | DPM</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">▤</div>
+            <div>
+                <strong>DPM</strong>
+                <span>Data Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html"><span>▦</span>Dashboard</a>
+            <a class="nav-link active" href="/dashboard-static/data_sources.html"><span>◈</span>Data Sources</a>
+            <a class="nav-link" href="/dashboard-static/pipeline_runs.html"><span>⇄</span>Pipeline Runs</a>
+            <a class="nav-link" href="/dashboard-static/quality_checks.html"><span>✓</span>Quality Checks</a>
+            <a class="nav-link" href="/dashboard-static/analytics.html"><span>▥</span>Analytics &amp; Reports</a>
+            <a class="nav-link" href="/dashboard-static/anomaly_detection.html"><span>⌁</span>Anomaly Detection</a>
+            <a class="nav-link" href="/dashboard-static/alerts.html"><span>♧</span>Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <i></i>
+                <span>API Monitoring</span>
+            </div>
+            <small>Data Pipeline Monitor</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Data Sources</h1>
+                <p>Monitor the external data source connected to your pipeline.</p>
+            </div>
+        </header>
+
+        <!-- SOURCE OVERVIEW -->
+
+        <section class="overview-grid">
+
+            <article class="metric-card metric-api">
+                <div class="metric-top">
+                    <span class="metric-icon">🌐</span>
+                    <span>Source Type</span>
+                </div>
+                <strong class="metric-value">REST API</strong>
+                <span class="metric-hint">External data source</span>
+            </article>
+
+            <article class="metric-card metric-products">
+                <div class="metric-top">
+                    <span class="metric-icon">⬡</span>
+                    <span>API Provider</span>
+                </div>
+                <strong class="metric-value">DummyJSON</strong>
+                <span class="metric-hint">Product API</span>
+            </article>
+
+            <article class="metric-card metric-success">
+                <div class="metric-top">
+                    <span class="metric-icon">✓</span>
+                    <span>Database Status</span>
+                </div>
+                <strong class="metric-value" id="database-status">Loading...</strong>
+                <span class="metric-hint">MySQL connection</span>
+            </article>
+
+            <article class="metric-card metric-failed">
+                <div class="metric-top">
+                    <span class="metric-icon">⬡</span>
+                    <span>Stored Products</span>
+                </div>
+                <strong class="metric-value" id="total-products">--</strong>
+                <span class="metric-hint">Cleaned products in MySQL</span>
+            </article>
+
+        </section>
+
+        <!-- CONNECTION DETAILS -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Connected Data Source</h2>
+                <span class="ready-pill" id="connection-badge">
+                    <i></i> Checking...
+                </span>
+            </div>
+
+            <div class="system-items">
+
+                <div>
+                    <div>
+                        <small>External Source</small>
+                        <strong>DummyJSON Products API</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Endpoint</small>
+                        <strong>https://dummyjson.com/products</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Response Format</small>
+                        <strong>JSON</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Extraction Method</small>
+                        <strong>Python Requests (HTTP GET)</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Raw Output Files</small>
+                        <strong>products.json and products.csv</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Storage Destination</small>
+                        <strong>MySQL - cleaned_products</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="connection-message" style="margin-top:15px;">
+                Checking backend connection...
+            </p>
+
+        </section>
+
+        <!-- LIVE BACKEND STATUS -->
+
+        <section class="panel" style="margin-top:17px;">
+
+            <div class="panel-heading">
+                <h2>Live Backend Status</h2>
+                <button class="run-button" id="refresh-button">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div class="system-items">
+
+                <div>
+                    <div>
+                        <small>FastAPI Backend</small>
+                        <strong id="api-status">Checking...</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>MySQL Database</small>
+                        <strong id="database-detail">Checking...</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div>
+                        <small>Total Cleaned Products</small>
+                        <strong id="product-detail">--</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="last-updated" style="margin-top:15px;">
+                Last updated: Not yet
+            </p>
+
+        </section>
+
+        <!-- DATA FLOW -->
+
+        <section class="panel" style="margin-top:17px;">
+
+            <div class="panel-heading">
+                <h2>Data Flow</h2>
+            </div>
+
+            <div class="quality-issue-grid">
+                <div>1. API Extraction <strong>→</strong></div>
+                <div>2. Data Cleaning <strong>→</strong></div>
+                <div>3. Quality Validation <strong>→</strong></div>
+                <div>4. MySQL Storage <strong>✓</strong></div>
+            </div>
+
+        </section>
+
+        <footer>
+            Real-Time Data Pipeline Monitoring
+            <span>•</span>
+            Powered by FastAPI
+        </footer>
+
+    </main>
+</div>
+
+<script>
+
+const menuToggle = document.getElementById("menu-toggle");
+const sidebar = document.getElementById("sidebar");
+
+menuToggle?.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+});
+
+
+// FETCH REAL BACKEND STATUS
+
+async function loadSourceStatus() {
+
+    const databaseStatus = document.getElementById("database-status");
+    const totalProducts = document.getElementById("total-products");
+
+    const apiStatus = document.getElementById("api-status");
+    const databaseDetail = document.getElementById("database-detail");
+    const productDetail = document.getElementById("product-detail");
+
+    const connectionBadge = document.getElementById("connection-badge");
+    const connectionMessage = document.getElementById("connection-message");
+    const lastUpdated = document.getElementById("last-updated");
+
+    try {
+
+        const response = await fetch("/pipeline/status");
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        // Database status
+        const dbConnected = data.database_status === "connected";
+
+        databaseStatus.textContent = dbConnected ? "Connected" : "Disconnected";
+        databaseDetail.textContent = dbConnected ? "Connected" : "Disconnected";
+
+        // Product count
+        const count = Number(data.total_products);
+
+        totalProducts.textContent =
+            Number.isFinite(count) ? count.toLocaleString() : "--";
+
+        productDetail.textContent =
+            Number.isFinite(count) ? count.toLocaleString() : "--";
+
+        // API status
+        apiStatus.textContent = data.api_status || "Unknown";
+
+        // Connection badge
+        if (dbConnected) {
+
+            connectionBadge.innerHTML = "<i></i> Backend Connected";
+
+            connectionMessage.textContent =
+                "FastAPI responded successfully and MySQL is connected.";
+
+        } else {
+
+            connectionBadge.innerHTML = "<i></i> Database Disconnected";
+
+            connectionMessage.textContent =
+                "FastAPI responded, but the database connection is not confirmed.";
+        }
+
+        lastUpdated.textContent =
+            "Last updated: " + new Date().toLocaleString();
+
+    } catch (error) {
+
+        databaseStatus.textContent = "Unavailable";
+        databaseDetail.textContent = "Unavailable";
+
+        totalProducts.textContent = "--";
+        productDetail.textContent = "--";
+
+        apiStatus.textContent = "Unavailable";
+
+        connectionBadge.innerHTML = "<i></i> Backend Unavailable";
+
+        connectionMessage.textContent =
+            "Unable to retrieve backend status. Check whether FastAPI and MySQL are running.";
+
+        lastUpdated.textContent =
+            "Last updated: Connection failed";
+    }
+}
+
+
+// REFRESH BUTTON
+
+document.getElementById("refresh-button")
+    .addEventListener("click", loadSourceStatus);
+
+
+// INITIAL LOAD
+
+loadSourceStatus();
+
+</script>
+
+</body>
+</html>

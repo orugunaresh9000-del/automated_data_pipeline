@@ -1,0 +1,170 @@
+<section class="panel kafka-health-panel">
+    <div class="panel-heading">
+        <h2>Kafka and Consumer Health</h2>
+        <span id="kafka-last-updated" class="metric-hint">Loading...</span>
+    </div>
+    <div class="kafka-health-grid">
+        <div>
+            <small>Broker</small>
+            <strong id="kafka-broker-status">Checking...</strong>
+        </div>
+        <div>
+            <small>Consumer</small>
+            <strong id="kafka-consumer-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Consumer Group</small>
+            <strong id="kafka-consumer-group">—</strong>
+        </div>
+        <div>
+            <small>Group State / Members</small>
+            <strong>
+                <span id="kafka-consumer-group-state">—</span>
+                /
+                <span id="kafka-consumer-members">—</span>
+            </strong>
+        </div>
+        <div>
+            <small>MySQL</small>
+            <strong id="kafka-database-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Total consumer lag</small>
+            <strong id="kafka-consumer-lag">—</strong>
+        </div>
+    </div>
+</section>
+
+<p class="kafka-dashboard-message"
+   id="kafka-monitoring-message"
+   role="status">
+    Loading Kafka monitoring...
+</p>
+
+<section class="kafka-metric-grid">
+    <article class="metric-card metric-api">
+        <div class="metric-top">Total Processed</div>
+        <strong class="metric-value" id="kafka-total-processed">—</strong>
+        <span class="metric-hint">Recorded messages</span>
+    </article>
+    <article class="metric-card metric-success">
+        <div class="metric-top">Successful</div>
+        <strong class="metric-value" id="kafka-successful">—</strong>
+        <span class="metric-hint">Stored in MySQL</span>
+    </article>
+    <article class="metric-card metric-failed">
+        <div class="metric-top">Failed</div>
+        <strong class="metric-value" id="kafka-failed">—</strong>
+        <span class="metric-hint">Database processing failures</span>
+    </article>
+    <article class="metric-card metric-products">
+        <div class="metric-top">Invalid</div>
+        <strong class="metric-value" id="kafka-invalid">—</strong>
+        <span class="metric-hint">Validation failures</span>
+    </article>
+    <article class="metric-card metric-api">
+        <div class="metric-top">Database Retries</div>
+        <strong class="metric-value" id="kafka-retries">—</strong>
+        <span class="metric-hint">Retry attempts recorded</span>
+    </article>
+    <article class="metric-card metric-success">
+        <div class="metric-top">Throughput</div>
+        <strong class="metric-value" id="kafka-throughput">—</strong>
+        <span class="metric-hint">Recent 60-second average</span>
+    </article>
+    <article class="metric-card metric-products">
+        <div class="metric-top">Average Latency</div>
+        <strong class="metric-value" id="kafka-average-latency">—</strong>
+        <span class="metric-hint">Per message</span>
+    </article>
+    <article class="metric-card metric-failed">
+        <div class="metric-top">P95 Latency</div>
+        <strong class="metric-value" id="kafka-p95-latency">—</strong>
+        <span class="metric-hint">Recent recorded samples</span>
+    </article>
+</section>
+
+<section class="panel kafka-health-panel">
+    <div class="panel-heading">
+        <h2>Daily Simulated Generation</h2>
+        <span id="daily-generation-date" class="metric-hint">—</span>
+    </div>
+    <div class="kafka-health-grid">
+        <div>
+            <small>Daily target</small>
+            <strong id="daily-generation-target">—</strong>
+        </div>
+        <div>
+            <small>Generated today</small>
+            <strong id="daily-generation-count">—</strong>
+        </div>
+        <div>
+            <small>Remaining</small>
+            <strong id="daily-generation-remaining">—</strong>
+        </div>
+        <div>
+            <small>Completed</small>
+            <strong id="daily-generation-percent">—</strong>
+        </div>
+        <div>
+            <small>Status</small>
+            <strong id="daily-generation-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Last successful publish</small>
+            <strong id="daily-generation-last">—</strong>
+        </div>
+    </div>
+</section>
+
+<p class="kafka-last-processed">
+    Last message processed:
+    <strong id="kafka-last-processed">—</strong>
+</p>
+
+<section class="panel history-panel">
+    <div class="panel-heading">
+        <h2>Topic Partitions and Consumer Lag</h2>
+    </div>
+    <div class="table-wrap kafka-table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Partition</th>
+                    <th>Current Offset</th>
+                    <th>Log-End Offset</th>
+                    <th>Lag</th>
+                </tr>
+            </thead>
+            <tbody id="kafka-partitions-body">
+                <tr><td colspan="5" class="empty-state">Loading Kafka offsets...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel history-panel">
+    <div class="panel-heading">
+        <h2>Recent Kafka Errors</h2>
+    </div>
+    <div class="table-wrap kafka-table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Source Topic</th>
+                    <th>Product ID</th>
+                    <th>Category</th>
+                    <th>Error Message</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="kafka-errors-body">
+                <tr><td colspan="5" class="empty-state">Loading Kafka errors...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>

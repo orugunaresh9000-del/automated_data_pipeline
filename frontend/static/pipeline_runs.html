@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Runs | DataFlow</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div>
+                <strong>DataFlow</strong>
+                <span>Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html"><span>⌂</span> Dashboard</a>
+            <a class="nav-link" href="/dashboard-static/data_sources.html"><span>◈</span> Data Sources</a>
+            <a class="nav-link active" href="/dashboard-static/pipeline_runs.html"><span>↻</span> Pipeline Runs</a>
+            <a class="nav-link" href="/dashboard-static/quality_checks.html"><span>✓</span> Quality Checks</a>
+            <a class="nav-link" href="/dashboard-static/analytics.html"><span>▥</span> Analytics & Reports</a>
+            <a class="nav-link" href="/dashboard-static/anomaly_detection.html"><span>⌁</span> Anomaly Detection</a>
+            <a class="nav-link" href="/dashboard-static/alerts.html"><span>♢</span> Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <i></i> System Online
+            </div>
+            <small>DataFlow Monitor</small>
+            <time>Pipeline Monitoring</time>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Pipeline Runs</h1>
+                <p>Monitor and manage pipeline executions</p>
+            </div>
+
+            <div class="top-actions">
+                <div class="avatar">D</div>
+            </div>
+        </header>
+
+        <!-- Summary cards -->
+
+        <section class="overview-grid">
+
+            <div class="metric-card metric-api">
+                <div class="metric-top">
+                    <div class="metric-icon">↻</div>
+                    Total Runs
+                </div>
+                <strong class="metric-value" id="total-runs">--</strong>
+                <span class="metric-hint">Recorded executions</span>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-top">
+                    <div class="metric-icon">✓</div>
+                    Successful Runs
+                </div>
+                <strong class="metric-value" id="successful-runs">--</strong>
+                <span class="metric-hint">Completed successfully</span>
+            </div>
+
+            <div class="metric-card metric-failed">
+                <div class="metric-top">
+                    <div class="metric-icon">!</div>
+                    Failed Runs
+                </div>
+                <strong class="metric-value" id="failed-runs">--</strong>
+                <span class="metric-hint">Execution failures</span>
+            </div>
+
+            <div class="metric-card metric-products">
+                <div class="metric-top">
+                    <div class="metric-icon">●</div>
+                    Backend Status
+                </div>
+                <strong class="metric-value" id="pipeline-status">Loading...</strong>
+                <span class="metric-hint">FastAPI availability</span>
+            </div>
+
+        </section>
+
+        <!-- Pipeline execution -->
+
+        <section class="panel run-panel">
+
+            <div class="panel-heading">
+                <h2><span class="heading-symbol blue">▶</span> Pipeline Execution</h2>
+                <span class="ready-pill"><i></i> Ready</span>
+            </div>
+
+            <div class="run-action">
+                <button class="run-button" id="run-button">
+                    <span>▶</span> Run Pipeline
+                </button>
+
+                <p class="action-message" id="run-message">
+                    Ready to execute pipeline.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Execution history -->
+
+        <section class="panel history-panel" style="margin-top:17px;">
+
+            <div class="panel-heading">
+                <h2><span class="heading-symbol blue">▤</span> Execution History</h2>
+                <button class="outline-button" id="refresh-button">↻ Refresh</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Run ID</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Completed At</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="history-body">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Loading pipeline history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer" id="history-count">
+                Loading records...
+            </div>
+
+        </section>
+
+        <footer>
+            DataFlow Pipeline Monitor
+            <span>•</span>
+            Real-Time Data Quality Monitoring
+        </footer>
+
+    </main>
+</div>
+
+<script>
+
+// SIDEBAR
+
+document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+
+// DATE FORMATTING
+
+function formatDate(value) {
+
+    if (!value) return "--";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString();
+}
+
+
+// LOAD PIPELINE HISTORY
+
+async function loadPipelineHistory() {
+
+    const historyBody = document.getElementById("history-body");
+
+    historyBody.innerHTML = `
+        <tr>
+            <td colspan="5" class="empty-state">
+                Loading pipeline history...
+            </td>
+        </tr>`;
+
+    try {
+
+        const response = await fetch("/pipeline/history");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch pipeline history");
+        }
+
+        const data = await response.json();
+
+        // Actual backend response:
+        // { total_runs: number, "Execution history": [...] }
+
+        const runs = data["Execution history"] || [];
+
+        let successful = 0;
+        let failed = 0;
+
+        historyBody.innerHTML = "";
+
+        if (runs.length === 0) {
+
+            historyBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No pipeline runs found.
+                    </td>
+                </tr>`;
+
+        }
+
+        runs.forEach(run => {
+
+            const status = String(run.status || "Unknown");
+            const normalized = status.toLowerCase();
+
+            if (normalized === "success") successful++;
+            if (normalized === "failed") failed++;
+
+            const row = document.createElement("tr");
+
+            const idCell = document.createElement("td");
+            idCell.textContent = run.run_id ?? "--";
+
+            const statusCell = document.createElement("td");
+
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+
+            if (normalized === "failed") {
+                badge.classList.add("failed");
+            } else if (normalized !== "success") {
+                badge.classList.add("other");
+            }
+
+            badge.textContent = status;
+            statusCell.appendChild(badge);
+
+            const startedCell = document.createElement("td");
+            startedCell.textContent = formatDate(run.start_time);
+
+            const completedCell = document.createElement("td");
+            completedCell.textContent = formatDate(run.end_time);
+
+            const detailsCell = document.createElement("td");
+            detailsCell.textContent = run.error_message || (
+                normalized === "success"
+                    ? "Pipeline completed successfully"
+                    : normalized === "running"
+                        ? "Pipeline is executing"
+                        : "--"
+            );
+
+            row.append(
+                idCell,
+                statusCell,
+                startedCell,
+                completedCell,
+                detailsCell
+            );
+
+            historyBody.appendChild(row);
+
+        });
+
+        document.getElementById("total-runs").textContent =
+            data.total_runs ?? runs.length;
+
+        document.getElementById("successful-runs").textContent =
+            successful;
+
+        document.getElementById("failed-runs").textContent =
+            failed;
+
+        document.getElementById("history-count").textContent =
+            `Showing ${runs.length} pipeline runs`;
+
+    } catch (error) {
+
+        console.error("History error:", error);
+
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-state">
+                    Unable to load pipeline history.
+                </td>
+            </tr>`;
+
+        document.getElementById("total-runs").textContent = "--";
+        document.getElementById("successful-runs").textContent = "--";
+        document.getElementById("failed-runs").textContent = "--";
+
+        document.getElementById("history-count").textContent =
+            "Error loading history";
+    }
+}
+
+
+// LOAD BACKEND STATUS
+
+async function loadPipelineStatus() {
+
+    const statusElement =
+        document.getElementById("pipeline-status");
+
+    try {
+
+        const response = await fetch("/pipeline/status");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch backend status");
+        }
+
+        const data = await response.json();
+
+        statusElement.textContent =
+            data.api_status === "running"
+                ? "Running"
+                : "Unavailable";
+
+    } catch (error) {
+
+        console.error("Status error:", error);
+
+        statusElement.textContent = "Unavailable";
+    }
+}
+
+
+// RUN PIPELINE
+
+document.getElementById("run-button").addEventListener(
+    "click",
+    async () => {
+
+        const button = document.getElementById("run-button");
+        const message = document.getElementById("run-message");
+
+        button.disabled = true;
+        message.classList.remove("error");
+
+        message.textContent = "Pipeline execution started...";
+
+        try {
+
+            const response = await fetch("/pipeline/run", {
+                method: "POST"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.detail || "Pipeline execution failed"
+                );
+            }
+
+            message.textContent =
+                `${result.message} (Run ID: ${result.run_id})`;
+
+            await loadPipelineHistory();
+            await loadPipelineStatus();
+
+        } catch (error) {
+
+            message.textContent = "Error: " + error.message;
+            message.classList.add("error");
+
+            await loadPipelineHistory();
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+    }
+);
+
+
+// REFRESH
+
+document.getElementById("refresh-button").addEventListener(
+    "click",
+    async () => {
+
+        await Promise.all([
+            loadPipelineHistory(),
+            loadPipelineStatus()
+        ]);
+
+    }
+);
+
+
+// INITIAL LOAD
+
+async function initializePage() {
+
+    await Promise.all([
+        loadPipelineHistory(),
+        loadPipelineStatus()
+    ]);
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+
+<!-- ANOMALY DETECTION PAGE -->
+
+<!-- METRICS -->
+
+<section class="overview-grid">
+
+    <div class="metric-card metric-api">
+        <div class="metric-top">Total Detected Issues</div>
+        <div class="metric-value" id="total-anomalies">--</div>
+        <div class="metric-hint">From quality report</div>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">Missing Values</div>
+        <div class="metric-value" id="missing-anomalies">--</div>
+        <div class="metric-hint">Missing data entries</div>
+    </div>
+
+    <div class="metric-card metric-products">
+        <div class="metric-top">Duplicate Records</div>
+        <div class="metric-value" id="duplicate-anomalies">--</div>
+        <div class="metric-hint">Duplicate data entries</div>
+    </div>
+
+    <div class="metric-card metric-success">
+        <div class="metric-top">Invalid Data</div>
+        <div class="metric-value" id="invalid-anomalies">--</div>
+        <div class="metric-hint">Invalid values or formats</div>
+    </div>
+
+</section>
+
+
+<!-- DETECTION STATUS -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Detection Status</h2>
+            <p>Current status of available anomaly information.</p>
+        </div>
+    </div>
+
+    <div id="detection-status">
+        Loading detection status...
+    </div>
+
+</section>
+
+
+<!-- ANOMALY RECORDS -->
+
+<section class="panel history-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Detected Records</h2>
+            <p>Issues reported by the existing quality analyzer.</p>
+        </div>
+
+        <button class="outline-button" id="anomaly-refresh-button">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Issue Category</th>
+                    <th>Field</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody id="anomaly-table-body">
+                <tr>
+                    <td colspan="4">Loading records...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="table-footer">
+        <span id="anomaly-count">Loading...</span>
+    </div>
+
+</section>

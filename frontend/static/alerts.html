@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts | DataFlow</title>
+    <link rel="stylesheet" href="/dashboard-static/style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">D</div>
+            <div>
+                <strong>DataFlow</strong>
+                <span>Pipeline Monitor</span>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a class="nav-link" href="/dashboard-static/index.html">Dashboard</a>
+            <a class="nav-link" href="/dashboard-static/data_sources.html">Data Sources</a>
+            <a class="nav-link" href="/dashboard-static/pipeline_runs.html">Pipeline Runs</a>
+            <a class="nav-link" href="/dashboard-static/quality_checks.html">Quality Checks</a>
+            <a class="nav-link" href="/dashboard-static/analytics.html">Analytics & Reports</a>
+            <a class="nav-link" href="/dashboard-static/anomaly_detection.html">Anomaly Detection</a>
+            <a class="nav-link active" href="/dashboard-static/alerts.html">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-line">
+                <span></span> System Connected
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+
+            <div class="page-heading">
+                <h1>Alerts</h1>
+                <p>Monitor detected data-quality issues and their severity.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="run-button" id="refresh-alerts">Refresh</button>
+                <div class="avatar">D</div>
+            </div>
+        </header>
+
+        <!-- Metrics -->
+        <section class="overview-grid">
+
+            <div class="metric-card metric-api">
+                <div class="metric-top">Total Alerts</div>
+                <div class="metric-value" id="total-alerts">--</div>
+                <div class="metric-hint">Detected quality issues</div>
+            </div>
+
+            <div class="metric-card metric-failed">
+                <div class="metric-top">High Priority</div>
+                <div class="metric-value" id="high-alerts">--</div>
+                <div class="metric-hint">Invalid data issues</div>
+            </div>
+
+            <div class="metric-card metric-products">
+                <div class="metric-top">Medium Priority</div>
+                <div class="metric-value" id="medium-alerts">--</div>
+                <div class="metric-hint">Missing-value issues</div>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-top">Low Priority</div>
+                <div class="metric-value" id="low-alerts">--</div>
+                <div class="metric-hint">Duplicate-record issues</div>
+            </div>
+
+        </section>
+
+        <!-- Alert Status -->
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Alert Overview</h2>
+                    <p>Summary of detected quality problems.</p>
+                </div>
+            </div>
+
+            <div id="alert-overview">
+                Loading alerts...
+            </div>
+        </section>
+
+        <!-- Alert Table -->
+        <section class="panel history-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Alert Details</h2>
+                    <p>Review the quality issues reported by the backend.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Alert Type</th>
+                            <th>Field</th>
+                            <th>Priority</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alerts-table-body">
+                        <tr>
+                            <td colspan="5">Loading alerts...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span id="alert-count">Loading...</span>
+            </div>
+        </section>
+
+        <footer>
+            DataFlow Pipeline Monitor
+        </footer>
+
+    </main>
+</div>
+
+<script>
+async function loadAlerts() {
+    const overview = document.getElementById("alert-overview");
+    const tableBody = document.getElementById("alerts-table-body");
+    const alertCount = document.getElementById("alert-count");
+
+    try {
+        const response = await fetch("/quality-issues");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch alert data.");
+        }
+
+        const data = await response.json();
+
+        if (data.message) {
+            throw new Error(data.message);
+        }
+
+        const issues = Array.isArray(data.issues)
+            ? data.issues
+            : [];
+
+        let high = 0;
+        let medium = 0;
+        let low = 0;
+
+        const alertRecords = issues.map(issue => {
+            const type = String(
+                issue.issue_type ??
+                issue.type ??
+                issue.issue ??
+                "Quality issue"
+            );
+
+            const normalized = type.toLowerCase();
+
+            let priority;
+
+            // Display categories as indicative priorities,
+            // not as backend-generated severity scores.
+            if (
+                normalized.includes("invalid") ||
+                normalized.includes("format")
+            ) {
+                priority = "High";
+                high++;
+            } else if (
+                normalized.includes("missing") ||
+                normalized.includes("null")
+            ) {
+                priority = "Medium";
+                medium++;
+            } else if (normalized.includes("duplicate")) {
+                priority = "Low";
+                low++;
+            } else {
+                priority = "Unclassified";
+            }
+
+            return {
+                id: issue.product_id ?? issue.id ?? "-",
+                type,
+                field: issue.field ?? issue.column ?? "-",
+                description:
+                    issue.description ?? issue.message ?? "-",
+                priority
+            };
+        });
+
+        document.getElementById("total-alerts").textContent =
+            data.total_issues ?? issues.length;
+
+        document.getElementById("high-alerts").textContent = high;
+        document.getElementById("medium-alerts").textContent = medium;
+        document.getElementById("low-alerts").textContent = low;
+
+        overview.innerHTML = `
+            <p><strong>Total Detected Issues:</strong>
+                ${issues.length}</p>
+            <p><strong>High Priority:</strong> ${high}</p>
+            <p><strong>Medium Priority:</strong> ${medium}</p>
+            <p><strong>Low Priority:</strong> ${low}</p>
+            <p><strong>Source:</strong> Existing quality-issues API</p>
+            <p><strong>Notification System:</strong>
+                Not implemented yet</p>
+        `;
+
+        if (alertRecords.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">No alerts found.</td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = alertRecords.map(alert => `
+                <tr>
+                    <td>${escapeHTML(alert.id)}</td>
+                    <td>${escapeHTML(alert.type)}</td>
+                    <td>${escapeHTML(alert.field)}</td>
+                    <td>
+                        <span class="status-badge">
+                            ${escapeHTML(alert.priority)}
+                        </span>
+                    </td>
+                    <td>${escapeHTML(alert.description)}</td>
+                </tr>
+            `).join("");
+        }
+
+        alertCount.textContent =
+            `${alertRecords.length} alerts found`;
+
+    } catch (error) {
+        overview.textContent = error.message;
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load alerts.</td>
+            </tr>
+        `;
+
+        alertCount.textContent = "Unable to load";
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Sidebar toggle
+document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+// Refresh
+document.getElementById("refresh-alerts").addEventListener(
+    "click",
+    loadAlerts
+);
+
+// Initial load
+loadAlerts();
+</script>
+
+</body>
+</html>

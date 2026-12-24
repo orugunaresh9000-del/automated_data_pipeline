@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn==0.56.0
+mysql-connector-python==26.10.0
+kafka-python==3.0.13
+pandas==2.2.3
+requests==2.34.2
+python-dotenv==1.2.4

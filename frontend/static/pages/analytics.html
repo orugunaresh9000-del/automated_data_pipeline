@@ -1,0 +1,153 @@
+<section class="analytics-toolbar panel" aria-label="Analytics filters">
+    <div>
+        <label for="analytics-range">Time range</label>
+        <select id="analytics-range">
+            <option value="24h">Last 24 hours</option>
+            <option value="7d" selected>Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="custom">Custom range</option>
+        </select>
+    </div>
+    <div>
+        <label for="analytics-start">From</label>
+        <input id="analytics-start" type="datetime-local">
+    </div>
+    <div>
+        <label for="analytics-end">To</label>
+        <input id="analytics-end" type="datetime-local">
+    </div>
+    <button class="apply-button" id="analytics-apply-button" type="button">
+        Apply range
+    </button>
+    <button class="outline-button" id="analytics-refresh-button" type="button">
+        Refresh
+    </button>
+    <span id="analytics-range-status" role="status"></span>
+</section>
+
+<section class="overview-grid analytics-overview">
+    <div class="metric-card metric-api">
+        <div class="metric-top">Pipeline Executions</div>
+        <div class="metric-value" id="analytics-total-runs">--</div>
+        <div class="metric-hint">In selected period</div>
+    </div>
+    <div class="metric-card metric-success">
+        <div class="metric-top">Pipeline Success Rate</div>
+        <div class="metric-value" id="analytics-success-rate">--</div>
+        <div class="metric-hint" id="analytics-success-hint">Selected period</div>
+    </div>
+    <div class="metric-card metric-products">
+        <div class="metric-top">Kafka Messages Processed</div>
+        <div class="metric-value" id="analytics-total-messages">--</div>
+        <div class="metric-hint">Persisted consumer metrics</div>
+    </div>
+    <div class="metric-card metric-failed">
+        <div class="metric-top">Recorded Error Events</div>
+        <div class="metric-value" id="analytics-error-count">--</div>
+        <div class="metric-hint">Persisted in the error log</div>
+    </div>
+</section>
+
+<section class="analytics-live-grid">
+    <article class="panel analytics-live-card">
+        <div>
+            <h2>Latest data quality snapshot</h2>
+            <p>Current cleaned_products table; not a historical trend.</p>
+        </div>
+        <strong id="analytics-current-quality">--</strong>
+        <span id="analytics-quality-detail">Loading quality report...</span>
+    </article>
+    <article class="panel analytics-live-card">
+        <div>
+            <h2>Simulated generation today</h2>
+            <p>Current producer state; prior daily snapshots are not stored.</p>
+        </div>
+        <strong id="analytics-generation-count">--</strong>
+        <span id="analytics-generation-detail">Loading generation status...</span>
+    </article>
+</section>
+
+<section class="analytics-chart-grid">
+    <article class="panel analytics-chart-card">
+        <div class="panel-heading">
+            <div>
+                <h2>Pipeline execution trends</h2>
+                <p>Successful and failed runs, success rate, and average duration.</p>
+            </div>
+        </div>
+        <div class="analytics-chart-wrap">
+            <canvas id="execution-chart" role="img"
+                aria-label="Pipeline execution counts, success rate and duration over time"></canvas>
+        </div>
+    </article>
+
+    <article class="panel analytics-chart-card">
+        <div class="panel-heading">
+            <div>
+                <h2>Data quality outcomes</h2>
+                <p>Clean vs affected processed messages; detailed quality score history is unavailable.</p>
+            </div>
+        </div>
+        <div class="analytics-chart-wrap">
+            <canvas id="quality-chart" role="img"
+                aria-label="Clean and affected Kafka messages over time"></canvas>
+        </div>
+    </article>
+
+    <article class="panel analytics-chart-card">
+        <div class="panel-heading">
+            <div>
+                <h2>Kafka streaming performance</h2>
+                <p>Processed message volume, throughput, and persisted latency percentiles.</p>
+            </div>
+        </div>
+        <div class="analytics-chart-wrap">
+            <canvas id="analytics-streaming-chart" role="img"
+                aria-label="Kafka throughput and latency over time"></canvas>
+        </div>
+    </article>
+
+    <article class="panel analytics-chart-card">
+        <div class="panel-heading">
+            <div>
+                <h2>Ingestion activity</h2>
+                <p>Batch executions and Kafka messages are separate units, not ingested row counts.</p>
+            </div>
+        </div>
+        <div class="analytics-chart-wrap">
+            <canvas id="analytics-volume-chart" role="img"
+                aria-label="Batch executions and streaming messages over time"></canvas>
+        </div>
+    </article>
+
+    <article class="panel analytics-chart-card analytics-errors-card">
+        <div class="panel-heading">
+            <div>
+                <h2>Anomalies and error analytics</h2>
+                <p>Stored error frequency by category and most common validation messages.</p>
+            </div>
+        </div>
+        <div class="analytics-error-content">
+            <div class="analytics-chart-wrap">
+                <canvas id="analytics-errors-chart" role="img"
+                    aria-label="Error events by category over time"></canvas>
+            </div>
+            <div class="analytics-issues">
+                <h3>Top validation issues</h3>
+                <ol id="analytics-top-issues">
+                    <li class="analytics-empty">Loading validation issues...</li>
+                </ol>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="panel analytics-notes">
+    <div class="panel-heading">
+        <div>
+            <h2>Analytics coverage</h2>
+            <p id="analytics-summary">Loading analytics...</p>
+        </div>
+    </div>
+    <ul id="analytics-limitations"></ul>
+</section>

@@ -1,0 +1,603 @@
+
+<!-- PIPELINE OVERVIEW -->
+<section class="overview-grid">
+
+    <article class="metric-card metric-api">
+        <div class="metric-top">
+            <span class="metric-icon">⌁</span>
+            <span>API Status</span>
+        </div>
+        <strong id="api-status" class="metric-value">Checking...</strong>
+        <span id="api-hint" class="metric-hint">FastAPI connection</span>
+    </article>
+
+    <article class="metric-card metric-products">
+        <div class="metric-top">
+            <span class="metric-icon">⬡</span>
+            <span>Total Products</span>
+        </div>
+        <strong id="total-products" class="metric-value">—</strong>
+        <span class="metric-hint">Records in database</span>
+    </article>
+
+    <article class="metric-card metric-success">
+        <div class="metric-top">
+            <span class="metric-icon">✓</span>
+            <span>Successful Runs</span>
+        </div>
+        <strong id="successful-runs" class="metric-value">—</strong>
+        <span class="metric-hint">Completed successfully</span>
+    </article>
+
+    <article class="metric-card metric-failed">
+        <div class="metric-top">
+            <span class="metric-icon">!</span>
+            <span>Failed Runs</span>
+        </div>
+        <strong id="failed-runs" class="metric-value">—</strong>
+        <span class="metric-hint">Require attention</span>
+    </article>
+
+</section>
+
+
+<!-- KAFKA STREAMING OVERVIEW -->
+<section class="panel dashboard-kafka-panel">
+
+    <div class="panel-heading">
+        <h2>
+            <span class="heading-symbol blue">◉</span>
+            Kafka Monitoring
+        </h2>
+        <span class="metric-hint" id="kafka-last-updated">
+            Loading Kafka metrics...
+        </span>
+    </div>
+
+    <p class="kafka-dashboard-message"
+       id="kafka-monitoring-message"
+       role="status">
+        Loading Kafka monitoring...
+    </p>
+
+    <div class="kafka-health-grid">
+        <div>
+            <small>Kafka Broker</small>
+            <strong id="kafka-broker-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Consumer</small>
+            <strong id="kafka-consumer-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Consumer Group</small>
+            <strong id="kafka-consumer-group">—</strong>
+        </div>
+        <div>
+            <small>Group State / Members</small>
+            <strong>
+                <span id="kafka-consumer-group-state">—</span>
+                /
+                <span id="kafka-consumer-members">—</span>
+            </strong>
+        </div>
+        <div>
+            <small>MySQL Database</small>
+            <strong id="kafka-database-status"
+                    class="kafka-status kafka-status--unknown">Checking...</strong>
+        </div>
+        <div>
+            <small>Consumer Lag</small>
+            <strong id="kafka-consumer-lag">—</strong>
+        </div>
+    </div>
+
+    <div class="kafka-metric-grid">
+        <article class="metric-card metric-api">
+            <div class="metric-top">Total Messages Processed</div>
+            <strong class="metric-value" id="kafka-total-processed">—</strong>
+        </article>
+        <article class="metric-card metric-success">
+            <div class="metric-top">Successful Messages</div>
+            <strong class="metric-value" id="kafka-successful">—</strong>
+        </article>
+        <article class="metric-card metric-failed">
+            <div class="metric-top">Failed Messages</div>
+            <strong class="metric-value" id="kafka-failed">—</strong>
+        </article>
+        <article class="metric-card metric-products">
+            <div class="metric-top">Invalid Messages</div>
+            <strong class="metric-value" id="kafka-invalid">—</strong>
+        </article>
+        <article class="metric-card metric-api">
+            <div class="metric-top">Database Retries</div>
+            <strong class="metric-value" id="kafka-retries">—</strong>
+        </article>
+        <article class="metric-card metric-success">
+            <div class="metric-top">Messages Per Second</div>
+            <strong class="metric-value" id="kafka-throughput">—</strong>
+        </article>
+        <article class="metric-card metric-products">
+            <div class="metric-top">Average Processing Latency</div>
+            <strong class="metric-value" id="kafka-average-latency">—</strong>
+        </article>
+        <article class="metric-card metric-failed">
+            <div class="metric-top">P95 Processing Latency</div>
+            <strong class="metric-value" id="kafka-p95-latency">—</strong>
+        </article>
+    </div>
+
+    <section class="panel kafka-health-panel">
+        <div class="panel-heading">
+            <h2>Daily Simulated Generation</h2>
+            <span id="daily-generation-date" class="metric-hint">—</span>
+        </div>
+        <div class="kafka-health-grid">
+            <div>
+                <small>Daily target</small>
+                <strong id="daily-generation-target">—</strong>
+            </div>
+            <div>
+                <small>Generated today</small>
+                <strong id="daily-generation-count">—</strong>
+            </div>
+            <div>
+                <small>Remaining</small>
+                <strong id="daily-generation-remaining">—</strong>
+            </div>
+            <div>
+                <small>Completed</small>
+                <strong id="daily-generation-percent">—</strong>
+            </div>
+            <div>
+                <small>Status</small>
+                <strong id="daily-generation-status"
+                        class="kafka-status kafka-status--unknown">Checking...</strong>
+            </div>
+            <div>
+                <small>Last successful publish</small>
+                <strong id="daily-generation-last">—</strong>
+            </div>
+        </div>
+    </section>
+
+    <p class="kafka-last-processed">
+        Last message processed:
+        <strong id="kafka-last-processed">—</strong>
+    </p>
+
+    <section class="panel kafka-table-panel">
+        <div class="panel-heading">
+            <h2>Topic Partitions and Consumer Lag</h2>
+        </div>
+        <div class="table-wrap kafka-table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Partition ID</th>
+                        <th>Current Offset</th>
+                        <th>Log-End Offset</th>
+                        <th>Consumer Lag</th>
+                    </tr>
+                </thead>
+                <tbody id="kafka-partitions-body">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Loading Kafka partitions...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel kafka-table-panel">
+        <div class="panel-heading">
+            <h2>Recent Processing Errors</h2>
+        </div>
+        <div class="table-wrap kafka-table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source Topic</th>
+                        <th>Product ID</th>
+                        <th>Error Category</th>
+                        <th>Error Message</th>
+                        <th>Occurrence Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="kafka-errors-body">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Loading Kafka errors...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</section>
+
+
+<!-- DATA QUALITY OVERVIEW -->
+<section class="quality-overview">
+
+    <div class="panel-heading">
+        <h2>Data Quality Overview</h2>
+        <span id="quality-status">Loading...</span>
+    </div>
+
+    <div class="quality-grid">
+
+        <article class="metric-card">
+            <span>Total Records</span>
+            <strong id="quality-total">—</strong>
+        </article>
+
+        <article class="metric-card">
+            <span>Clean Records</span>
+            <strong id="quality-clean">—</strong>
+        </article>
+
+        <article class="metric-card">
+            <span>Affected Records</span>
+            <strong id="quality-affected">—</strong>
+        </article>
+
+        <article class="metric-card">
+            <span>Quality Score</span>
+            <strong id="quality-score">—</strong>
+        </article>
+
+    </div>
+
+
+    <!-- QUALITY SUMMARY -->
+    <div class="panel quality-details">
+
+        <h3>Data Quality Summary</h3>
+
+        <div class="quality-issue-grid">
+
+            <div>
+                Missing Values:
+                <strong id="missing-count">—</strong>
+            </div>
+
+            <div>
+                Duplicate Records:
+                <strong id="duplicate-count">—</strong>
+            </div>
+
+            <div>
+                Duplicate IDs:
+                <strong id="duplicate-id-count">—</strong>
+            </div>
+
+            <div>
+                Invalid Formats:
+                <strong id="invalid-format-count">—</strong>
+            </div>
+
+            <div>
+                Invalid Prices:
+                <strong id="invalid-price-count">—</strong>
+            </div>
+
+            <div>
+                Invalid Stock:
+                <strong id="invalid-stock-count">—</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DETAILED QUALITY ISSUES -->
+    <div class="panel quality-details-table">
+
+        <div class="panel-heading">
+            <h3>Detailed Data Quality Issues</h3>
+            <span id="total-quality-issues">Loading...</span>
+        </div>
+
+        <div class="table-wrap data-issues-table-scroll">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Issue Type</th>
+                        <th>Column</th>
+                        <th>Original Value</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+
+                <tbody id="quality-issues-body">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Loading quality issues...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PIPELINE EXECUTION AND TREND -->
+<section class="primary-grid">
+
+    <article class="panel run-panel">
+
+        <div class="panel-heading">
+
+            <h2>
+                <span class="heading-symbol blue">▶</span>
+                Pipeline Execution
+            </h2>
+
+            <span class="ready-pill" id="run-state">
+                <i></i> Ready to Run
+            </span>
+
+        </div>
+
+        <div class="run-action">
+
+            <button class="run-button"
+                    id="run-button"
+                    type="button">
+                <span>▶</span> Run Pipeline
+            </button>
+
+            <p class="action-message"
+               id="run-message"
+               role="status">
+            </p>
+
+        </div>
+
+    </article>
+
+
+    <article class="panel trend-panel">
+
+        <div class="panel-heading">
+
+            <h2>
+                <span class="heading-symbol blue">▦</span>
+                Pipeline Execution Trend
+            </h2>
+
+            <select id="trend-range">
+                <option value="7">Last 7 Days</option>
+                <option value="30">Last 30 Days</option>
+                <option value="all">All Records</option>
+            </select>
+
+        </div>
+
+        <div class="chart-wrap">
+            <canvas id="trend-chart"></canvas>
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- EXECUTION STATUS AND HISTORY -->
+<section class="detail-grid">
+
+    <article class="panel status-panel">
+
+        <div class="panel-heading">
+
+            <h2>
+                <span class="heading-symbol blue">◉</span>
+                Pipeline Execution Status
+            </h2>
+
+        </div>
+
+        <div class="status-chart-layout">
+
+            <div class="doughnut-wrap">
+
+                <canvas id="status-chart"></canvas>
+
+                <div class="doughnut-center">
+                    <strong id="success-percent">0%</strong>
+                    <span>Success</span>
+                </div>
+
+            </div>
+
+            <div class="legend">
+
+                <div>
+                    <i class="legend-dot green"></i>
+                    <span>Success</span>
+                    <strong id="legend-success">0</strong>
+                </div>
+
+                <div>
+                    <i class="legend-dot red"></i>
+                    <span>Failed</span>
+                    <strong id="legend-failed">0</strong>
+                </div>
+
+                <div>
+                    <i class="legend-dot purple"></i>
+                    <span>Other</span>
+                    <strong id="legend-other">0</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <!-- EXECUTION HISTORY -->
+    <article class="panel history-panel">
+
+        <div class="panel-heading history-heading">
+
+            <h2>
+                <span class="heading-symbol blue">▦</span>
+                Execution History
+            </h2>
+
+            <button class="outline-button"
+                    id="download-button"
+                    type="button">
+                ⇩ Download CSV
+            </button>
+
+        </div>
+
+
+        <div class="filters">
+
+            <label>
+                Date Range:
+
+                <input type="date" id="start-date">
+
+                <span>—</span>
+
+                <input type="date" id="end-date">
+            </label>
+
+            <button class="apply-button"
+                    id="apply-filter"
+                    type="button">
+                Apply
+            </button>
+
+            <button class="clear-button"
+                    id="clear-filter"
+                    type="button">
+                Clear
+            </button>
+        </div>
+
+
+        <div class="table-wrap execution-history-table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Run ID</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Error Message</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history-body">
+
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Loading execution history...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="table-footer" id="history-count">
+            0 records
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- SYSTEM OVERVIEW -->
+<section class="bottom-grid">
+
+    <article class="panel system-panel">
+
+        <div class="panel-heading">
+
+            <h2>
+                <span class="heading-symbol blue">▣</span>
+                System Overview
+            </h2>
+
+        </div>
+
+        <div class="system-items">
+
+            <div>
+                <span class="system-icon">▤</span>
+
+                <div>
+                    <small>Database</small>
+                    <strong id="database-status">Unknown</strong>
+                </div>
+            </div>
+
+            <div>
+                <span class="system-icon">◷</span>
+
+                <div>
+                    <small>Last Run</small>
+                    <strong id="last-run">No runs yet</strong>
+                </div>
+            </div>
+
+            <div>
+                <span class="system-icon">⟳</span>
+
+                <div>
+                    <small>Total Runs</small>
+                    <strong id="total-runs">0</strong>
+                </div>
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <article class="monitor-banner">
+
+        <div class="bulb">●</div>
+
+        <div>
+            <strong>Real-Time Monitoring</strong>
+
+            <p>
+                Dashboard refreshes automatically every 10 seconds.
+            </p>
+        </div>
+
+        <span class="banner-wave">⌁</span>
+
+    </article>
+
+</section>

@@ -1,0 +1,122 @@
+
+<!-- PIPELINE RUNS PAGE -->
+
+<!-- SUMMARY CARDS -->
+
+<section class="overview-grid">
+
+    <div class="metric-card metric-api">
+        <div class="metric-top">
+            <div class="metric-icon">↻</div>
+            Total Runs
+        </div>
+        <strong class="metric-value" id="total-runs">--</strong>
+        <span class="metric-hint">Recorded executions</span>
+    </div>
+
+    <div class="metric-card metric-success">
+        <div class="metric-top">
+            <div class="metric-icon">✓</div>
+            Successful Runs
+        </div>
+        <strong class="metric-value" id="successful-runs">--</strong>
+        <span class="metric-hint">Completed successfully</span>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">
+            <div class="metric-icon">!</div>
+            Failed Runs
+        </div>
+        <strong class="metric-value" id="failed-runs">--</strong>
+        <span class="metric-hint">Execution failures</span>
+    </div>
+
+    <div class="metric-card metric-products">
+        <div class="metric-top">
+            <div class="metric-icon">●</div>
+            Backend Status
+        </div>
+        <strong class="metric-value" id="pipeline-status">Loading...</strong>
+        <span class="metric-hint">FastAPI availability</span>
+    </div>
+
+</section>
+
+<!-- PIPELINE EXECUTION -->
+
+<section class="panel run-panel">
+
+    <div class="panel-heading">
+        <h2>
+            <span class="heading-symbol blue">▶</span>
+            Pipeline Execution
+        </h2>
+
+        <span class="ready-pill">
+            <i></i> Ready
+        </span>
+    </div>
+
+    <div class="run-action">
+
+        <button class="run-button" id="pipeline-run-button">
+            <span>▶</span> Run Pipeline
+        </button>
+
+        <p class="action-message" id="pipeline-run-message">
+            Ready to execute pipeline.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- EXECUTION HISTORY -->
+
+<section class="panel history-panel" style="margin-top:17px;">
+
+    <div class="panel-heading">
+        <h2>
+            <span class="heading-symbol blue">▤</span>
+            Execution History
+        </h2>
+
+        <button class="outline-button" id="pipeline-refresh-button">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <div class="table-wrap execution-history-table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Run ID</th>
+                    <th>Status</th>
+                    <th>Started At</th>
+                    <th>Completed At</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody id="pipeline-history-body">
+
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        Loading pipeline history...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="table-footer" id="pipeline-history-count">
+        Loading records...
+    </div>
+
+</section>

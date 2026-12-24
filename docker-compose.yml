@@ -1,0 +1,115 @@
+name: data-pipeline
+
+services:
+  api:
+    build:
+      context: .
+    container_name: data-pipeline-api
+    command:
+      - uvicorn
+      - backend.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      DB_HOST: ${DB_HOST_DOCKER:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-pipeline}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS_DOCKER:-broker:29092}
+      KAFKA_REQUEST_TIMEOUT_MS: ${KAFKA_REQUEST_TIMEOUT_MS:-5000}
+      KAFKA_ERROR_LIMIT: ${KAFKA_ERROR_LIMIT:-50}
+      DAILY_RECORD_TARGET: ${DAILY_RECORD_TARGET:-500}
+      BATCH_SIZE: ${BATCH_SIZE:-5}
+      DAILY_TIMEZONE: ${DAILY_TIMEZONE:-Asia/Kolkata}
+      DAILY_STATE_FILE: /var/lib/data-pipeline/daily-generation.json
+    ports:
+      - "8001:8000"
+    volumes:
+      - simulated-producer-state:/var/lib/data-pipeline:ro
+    networks:
+      - existing-kafka
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  simulated-producer:
+    build:
+      context: .
+    container_name: data-pipeline-simulated-producer
+    entrypoint:
+      - python
+      - -m
+      - backend.kafka_integration.wait_for_kafka
+    command:
+      - python
+      - -m
+      - backend.kafka_integration.simulated_data_producer
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS_DOCKER:-broker:29092}
+      KAFKA_REQUEST_TIMEOUT_MS: ${KAFKA_REQUEST_TIMEOUT_MS:-5000}
+      KAFKA_STARTUP_RETRY_SECONDS: ${KAFKA_STARTUP_RETRY_SECONDS:-3}
+      DAILY_RECORD_TARGET: ${DAILY_RECORD_TARGET:-500}
+      BATCH_SIZE: ${BATCH_SIZE:-5}
+      DAILY_TIMEZONE: ${DAILY_TIMEZONE:-Asia/Kolkata}
+      DAILY_STATE_FILE: /var/lib/data-pipeline/daily-generation.json
+      SIMULATED_INVALID_PERCENTAGE: ${SIMULATED_INVALID_PERCENTAGE:-0}
+      SIMULATED_PUBLISH_RETRY_ATTEMPTS: ${SIMULATED_PUBLISH_RETRY_ATTEMPTS:-3}
+      SIMULATED_PUBLISH_RETRY_DELAY_SECONDS: ${SIMULATED_PUBLISH_RETRY_DELAY_SECONDS:-1}
+    volumes:
+      - simulated-producer-state:/var/lib/data-pipeline
+    networks:
+      - existing-kafka
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+
+  consumer:
+    build:
+      context: .
+    container_name: data-pipeline-consumer
+    entrypoint:
+      - python
+      - -m
+      - backend.kafka_integration.wait_for_kafka
+    command:
+      - python
+      - -m
+      - backend.kafka_integration.consumer
+    environment:
+      DB_HOST: ${DB_HOST_DOCKER:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-pipeline}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS_DOCKER:-broker:29092}
+      KAFKA_REQUEST_TIMEOUT_MS: ${KAFKA_REQUEST_TIMEOUT_MS:-5000}
+      KAFKA_STARTUP_RETRY_SECONDS: ${KAFKA_STARTUP_RETRY_SECONDS:-3}
+      KAFKA_DB_RETRY_ATTEMPTS: ${KAFKA_DB_RETRY_ATTEMPTS:-3}
+      KAFKA_DB_RETRY_DELAY_SECONDS: ${KAFKA_DB_RETRY_DELAY_SECONDS:-1}
+    networks:
+      - existing-kafka
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+
+networks:
+  existing-kafka:
+    external: true
+    name: kafka-learning_default
+
+volumes:
+  simulated-producer-state:
+    name: data-pipeline-simulated-producer-state

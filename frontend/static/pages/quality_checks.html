@@ -1,0 +1,141 @@
+
+<!-- QUALITY CHECKS PAGE -->
+
+<!-- SUMMARY CARDS -->
+
+<section class="overview-grid">
+
+    <div class="metric-card metric-api">
+        <div class="metric-top">
+            <span>Total Records</span>
+        </div>
+        <div class="metric-value" id="total-records">--</div>
+        <div class="metric-hint">Current products in MySQL</div>
+    </div>
+
+    <div class="metric-card metric-success">
+        <div class="metric-top">
+            <span>Clean Records</span>
+        </div>
+        <div class="metric-value" id="clean-records">--</div>
+        <div class="metric-hint">No detected issues</div>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">
+            <span>Affected Records</span>
+        </div>
+        <div class="metric-value" id="affected-records">--</div>
+        <div class="metric-hint">Distinct records with issues</div>
+    </div>
+
+    <div class="metric-card metric-products">
+        <div class="metric-top">
+            <span>Quality Score</span>
+        </div>
+        <div class="metric-value" id="quality-score">--</div>
+        <div class="metric-hint">Clean records / total records</div>
+    </div>
+
+    <div class="metric-card metric-api">
+        <div class="metric-top">
+            <span>Total Issues</span>
+        </div>
+        <div class="metric-value" id="total-issues">--</div>
+        <div class="metric-hint">Issue entries detected</div>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">
+            <span>Missing Values</span>
+        </div>
+        <div class="metric-value" id="missing-values">--</div>
+        <div class="metric-hint">Missing field values</div>
+    </div>
+
+    <div class="metric-card metric-products">
+        <div class="metric-top">
+            <span>Duplicate Issues</span>
+        </div>
+        <div class="metric-value" id="duplicates">--</div>
+        <div class="metric-hint">Duplicate records and IDs</div>
+    </div>
+
+    <div class="metric-card metric-failed">
+        <div class="metric-top">
+            <span>Invalid Values</span>
+        </div>
+        <div class="metric-value" id="invalid-records">--</div>
+        <div class="metric-hint">Format, ID, price, or stock</div>
+    </div>
+
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Quality Summary</h2>
+            <p>Live analysis of batch and Kafka products in MySQL.</p>
+        </div>
+        <div class="top-actions">
+            <span class="metric-hint" id="quality-last-updated">
+                Not updated yet
+            </span>
+            <button class="outline-button" id="quality-refresh-button">
+                ↻ Refresh
+            </button>
+        </div>
+    </div>
+
+    <p id="quality-status" role="status" aria-live="polite">
+        Loading current product quality...
+    </p>
+    <div id="quality-summary">
+        Loading quality metrics...
+    </div>
+
+    <div class="quality-issue-grid" aria-label="Current issue counts">
+        <div>Missing values <strong id="quality-count-missing">--</strong></div>
+        <div>Duplicate records <strong id="quality-count-duplicate-record">--</strong></div>
+        <div>Duplicate IDs <strong id="quality-count-duplicate-id">--</strong></div>
+        <div>Invalid formats <strong id="quality-count-invalid-format">--</strong></div>
+        <div>Invalid IDs <strong id="quality-count-invalid-id">--</strong></div>
+        <div>Invalid prices <strong id="quality-count-invalid-price">--</strong></div>
+        <div>Invalid stock <strong id="quality-count-invalid-stock">--</strong></div>
+    </div>
+</section>
+
+<section class="panel history-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Detected Quality Issues</h2>
+            <p>Latest issues, with the original field value where available.</p>
+        </div>
+    </div>
+
+    <div class="table-wrap data-issues-table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Issue Type</th>
+                    <th>Field</th>
+                    <th>Original Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody id="quality-issues-body">
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        Loading quality issues...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span id="issue-count">Loading...</span>
+    </div>
+</section>

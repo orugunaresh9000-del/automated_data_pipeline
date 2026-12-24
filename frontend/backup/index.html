@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Data Pipeline Monitoring</title>
+
+<link rel="stylesheet" href="/dashboard-static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="app-shell">
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <div class="brand-mark">▤</div>
+    <div>
+      <strong>DPM</strong>
+      <span>Data Pipeline Monitor</span>
+    </div>
+  </div>
+
+  <nav class="side-nav">
+    <a class="nav-link active" href="#dashboard" data-section="dashboard"><span>▦</span>Dashboard</a>
+    <a class="nav-link" href="#data-sources" data-section="data-sources"><span>▤</span>Data Sources</a>
+    <a class="nav-link" href="#pipeline-runs" data-section="pipeline-runs"><span>▶</span>Pipeline Runs</a>
+    <a class="nav-link" href="#quality-checks" data-section="quality-checks"><span>✓</span>Quality Checks</a>
+    <a class="nav-link" href="#analytics" data-section="analytics"><span>▥</span>Analytics &amp; Reports</a>
+    <a class="nav-link" href="#anomaly-detection" data-section="anomaly-detection"><span>⌁</span>Anomaly Detection</a>
+    <a class="nav-link" href="#alerts" data-section="alerts"><span>♧</span>Alerts <b class="nav-count" id="alert-count">0</b></a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="connection-line">
+      <i id="sidebar-dot"></i>
+      <span id="sidebar-connection">Checking API...</span>
+    </div>
+    <small>Last updated</small>
+    <time id="last-updated">--</time>
+  </div>
+
+</aside>
+
+<main class="main-content" id="dashboard">
+
+<header class="topbar">
+  <button class="menu-toggle" id="menu-toggle">☰</button>
+
+  <div class="page-heading">
+    <h1>Real-Time Data Pipeline Monitoring</h1>
+    <p>Monitor your data pipeline execution and database.</p>
+  </div>
+
+  <div class="top-actions">
+    <button class="icon-button" id="refresh-button" title="Refresh">↻</button>
+    <div class="avatar">D</div>
+  </div>
+</header>
+
+<!-- PIPELINE OVERVIEW -->
+
+<section class="overview-grid">
+
+  <article class="metric-card metric-api">
+    <div class="metric-top">
+      <span class="metric-icon">⌁</span>
+      <span>API Status</span>
+    </div>
+    <strong id="api-status" class="metric-value">Checking...</strong>
+    <span id="api-hint" class="metric-hint">FastAPI connection</span>
+  </article>
+
+  <article class="metric-card metric-products">
+    <div class="metric-top">
+      <span class="metric-icon">⬡</span>
+      <span>Total Products</span>
+    </div>
+    <strong id="total-products" class="metric-value">—</strong>
+    <span class="metric-hint">Records in database</span>
+  </article>
+
+  <article class="metric-card metric-success">
+    <div class="metric-top">
+      <span class="metric-icon">✓</span>
+      <span>Successful Runs</span>
+    </div>
+    <strong id="successful-runs" class="metric-value">—</strong>
+    <span class="metric-hint">Completed successfully</span>
+  </article>
+
+  <article class="metric-card metric-failed">
+    <div class="metric-top">
+      <span class="metric-icon">!</span>
+      <span>Failed Runs</span>
+    </div>
+    <strong id="failed-runs" class="metric-value">—</strong>
+    <span class="metric-hint">Require attention</span>
+  </article>
+
+</section>
+
+<!-- DATA QUALITY OVERVIEW -->
+
+<section class="quality-overview" id="quality-checks">
+
+  <div class="panel-heading">
+    <h2>Data Quality Overview</h2>
+    <span id="quality-status">Loading...</span>
+  </div>
+
+  <div class="quality-grid">
+
+    <article class="metric-card">
+      <span>Total Records</span>
+      <strong id="quality-total">—</strong>
+    </article>
+
+    <article class="metric-card">
+      <span>Clean Records</span>
+      <strong id="quality-clean">—</strong>
+    </article>
+
+    <article class="metric-card">
+      <span>Affected Records</span>
+      <strong id="quality-affected">—</strong>
+    </article>
+
+    <article class="metric-card">
+      <span>Quality Score</span>
+      <strong id="quality-score">—</strong>
+    </article>
+
+  </div>
+
+  <div class="panel quality-details">
+
+    <h3>Data Quality Summary</h3>
+
+    <div class="quality-issue-grid">
+
+      <div>Missing Values:
+        <strong id="missing-count">—</strong>
+      </div>
+
+      <div>Duplicate Records:
+        <strong id="duplicate-count">—</strong>
+      </div>
+
+      <div>Duplicate IDs:
+        <strong id="duplicate-id-count">—</strong>
+      </div>
+
+      <div>Invalid Formats:
+        <strong id="invalid-format-count">—</strong>
+      </div>
+
+      <div>Invalid Prices:
+        <strong id="invalid-price-count">—</strong>
+      </div>
+
+      <div>Invalid Stock:
+        <strong id="invalid-stock-count">—</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- NEW: DETAILED QUALITY ISSUES TABLE -->
+
+  <div class="panel quality-details-table">
+
+    <div class="panel-heading">
+      <h3>Detailed Data Quality Issues</h3>
+
+      <span id="total-quality-issues">Loading...</span>
+    </div>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Issue Type</th>
+            <th>Column</th>
+            <th>Original Value</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+
+        <tbody id="quality-issues-body">
+          <tr>
+            <td colspan="5" class="empty-state">
+              Loading quality issues...
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- PIPELINE EXECUTION AND TREND -->
+
+<section class="primary-grid">
+
+  <article class="panel run-panel" id="pipeline-runs">
+
+    <div class="panel-heading">
+      <h2><span class="heading-symbol blue">▶</span>Pipeline Execution</h2>
+      <span class="ready-pill" id="run-state"><i></i> Ready to Run</span>
+    </div>
+
+    <div class="run-action">
+      <button class="run-button" id="run-button">
+        <span>▶</span> Run Pipeline
+      </button>
+      <p class="action-message" id="run-message" role="status"></p>
+    </div>
+
+  </article>
+
+  <article class="panel trend-panel" id="analytics">
+
+    <div class="panel-heading">
+      <h2><span class="heading-symbol blue">▦</span>Pipeline Execution Trend</h2>
+
+      <select id="trend-range">
+        <option value="7">Last 7 Days</option>
+        <option value="30">Last 30 Days</option>
+        <option value="all">All Records</option>
+      </select>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="trend-chart"></canvas>
+    </div>
+
+  </article>
+
+</section>
+
+<!-- EXECUTION STATUS AND HISTORY -->
+
+<section class="detail-grid">
+
+  <article class="panel status-panel">
+
+    <div class="panel-heading">
+      <h2><span class="heading-symbol blue">◉</span>Pipeline Execution Status</h2>
+    </div>
+
+    <div class="status-chart-layout">
+
+      <div class="doughnut-wrap">
+        <canvas id="status-chart"></canvas>
+
+        <div class="doughnut-center">
+          <strong id="success-percent">0%</strong>
+          <span>Success</span>
+        </div>
+      </div>
+
+      <div class="legend">
+
+        <div>
+          <i class="legend-dot green"></i>
+          <span>Success</span>
+          <strong id="legend-success">0</strong>
+        </div>
+
+        <div>
+          <i class="legend-dot red"></i>
+          <span>Failed</span>
+          <strong id="legend-failed">0</strong>
+        </div>
+
+        <div>
+          <i class="legend-dot purple"></i>
+          <span>Other</span>
+          <strong id="legend-other">0</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </article>
+
+  <article class="panel history-panel" id="execution-history">
+
+    <div class="panel-heading history-heading">
+      <h2><span class="heading-symbol blue">▦</span>Execution History</h2>
+      <button class="outline-button" id="download-button">⇩ Download CSV</button>
+    </div>
+
+    <div class="filters">
+
+      <label>
+        Date Range:
+        <input type="date" id="start-date">
+        <span>—</span>
+        <input type="date" id="end-date">
+      </label>
+
+      <button class="apply-button" id="apply-filter">Apply</button>
+      <button class="clear-button" id="clear-filter">Clear</button>
+
+    </div>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Status</th>
+            <th>Error Message</th>
+          </tr>
+        </thead>
+
+        <tbody id="history-body">
+          <tr>
+            <td colspan="5" class="empty-state">Loading execution history...</td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="table-footer" id="history-count">0 records</div>
+
+  </article>
+
+</section>
+
+<!-- SYSTEM OVERVIEW -->
+
+<section class="bottom-grid">
+
+  <article class="panel system-panel" id="data-sources">
+
+    <div class="panel-heading">
+      <h2><span class="heading-symbol blue">▣</span>System Overview</h2>
+    </div>
+
+    <div class="system-items">
+
+      <div>
+        <span class="system-icon">▤</span>
+        <div>
+          <small>Database</small>
+          <strong id="database-status">Unknown</strong>
+        </div>
+      </div>
+
+      <div>
+        <span class="system-icon">◷</span>
+        <div>
+          <small>Last Run</small>
+          <strong id="last-run">No runs yet</strong>
+        </div>
+      </div>
+
+      <div>
+        <span class="system-icon">⟳</span>
+        <div>
+          <small>Total Runs</small>
+          <strong id="total-runs">0</strong>
+        </div>
+      </div>
+
+    </div>
+
+  </article>
+
+  <article class="monitor-banner">
+
+    <div class="bulb">●</div>
+
+    <div>
+      <strong>Real-Time Monitoring</strong>
+      <p>Dashboard refreshes automatically every 10 seconds.</p>
+    </div>
+
+    <span class="banner-wave">⌁</span>
+
+  </article>
+
+</section>
+
+<!-- MODULE NOTICE -->
+
+<section class="module-notice" id="module-notice" hidden>
+
+  <strong id="notice-title">Module</strong>
+
+  <p>
+    This navigation item is ready for a separate module page.
+    Its backend feature is not part of the current API yet.
+  </p>
+
+</section>
+
+<footer>
+  Real-Time Data Pipeline Monitoring
+  <span>•</span>
+  Powered by FastAPI
+</footer>
+
+</main>
+</div>
+
+<script src="/dashboard-static/script.js"></script>
+
+</body>
+</html>
